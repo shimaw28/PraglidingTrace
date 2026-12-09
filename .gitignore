@@ -2,4 +2,5 @@
 .cache/
 videos/*.mp4
 videos/*.webm
+data/imu_*
 node_modules/

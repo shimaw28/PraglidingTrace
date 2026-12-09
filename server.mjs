@@ -15,6 +15,7 @@ fs.mkdirSync(CACHE_DIR, { recursive: true });
 fs.mkdirSync(DATA_DIR, { recursive: true });
 
 const PORT = Number(process.env.PORT || 3456);
+const HOST = process.env.HOST || '0.0.0.0';
 
 const MIME_TYPES = {
   '.html': 'text/html; charset=utf-8',
@@ -221,6 +222,6 @@ const server = http.createServer(async (req, res) => {
   }
 });
 
-server.listen(PORT, '127.0.0.1', () => {
-  console.log(`Paragliding Flight Analyzer running at http://127.0.0.1:${PORT}`);
+server.listen(PORT, HOST, () => {
+  console.log(`Paragliding Flight Analyzer running at http://${HOST}:${PORT}`);
 });
