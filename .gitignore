@@ -1,0 +1,5 @@
+.tools/
+.cache/
+videos/*.mp4
+videos/*.webm
+node_modules/

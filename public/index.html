@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Paragliding Flight & Video Analyzer (MVP)</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <h1>ParaTrace MVP</h1>
+      <span id="flight-meta" class="meta-pill">Loading...</span>
+    </div>
+    <div class="selectors">
+      <label>IGC <select id="igc-select"></select></label>
+      <label>Video <select id="video-select"></select></label>
+      <span id="terrain-status" class="status-pill">Init</span>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <!-- Left Column: Video (top) + Flight Telemetry & Commands (bottom) -->
+    <div class="left-column">
+      <section class="panel video-panel">
+        <div class="panel-header">
+          <span>Cockpit / Action Video</span>
+          <div class="offset-controls" title="Adjust video-to-IGC time sync offset">
+            <span id="video-sync-badge" class="badge">Offset 0.0s</span>
+            <button id="offset-minus-5">-5s</button>
+            <button id="offset-minus-1">-1s</button>
+            <input id="offset-input" type="number" step="0.5" value="0" />
+            <button id="offset-plus-1">+1s</button>
+            <button id="offset-plus-5">+5s</button>
+          </div>
+        </div>
+        <div class="video-wrap">
+          <video id="flight-video" playsinline preload="auto" muted controls></video>
+          <div id="video-empty" class="video-empty">
+            Converting or no video selected.<br />IGC 3D & Altitude scrub still work!
+          </div>
+        </div>
+        <div class="playback-bar">
+          <button id="btn-play" class="primary-btn">▶ Play</button>
+          <select id="speed-select" title="Playback speed">
+            <option value="0.25">0.25x</option>
+            <option value="0.5">0.5x</option>
+            <option value="1" selected>1x</option>
+            <option value="2">2x</option>
+            <option value="4">4x</option>
+            <option value="8">8x (IGC)</option>
+          </select>
+          <span class="shortcut-hint">Space: Play • ←/→: ±1s • Shift+←/→: ±5s • Wheel on graph: Zoom</span>
+        </div>
+      </section>
+
+      <section class="panel telemetry-panel">
+        <div class="panel-header">
+          <span>Flight Telemetry & Commands</span>
+          <span id="tel-phase" class="phase-pill">Glide</span>
+        </div>
+
+        <div class="telemetry-body">
+          <!-- Left sub-column: Attitude (Bank + Pitch) & Numeric Cards -->
+          <div class="telemetry-metrics">
+            <div class="gauges-row">
+              <div class="gauge-box">
+                <div class="gauge-label">Est. Bank / Roll</div>
+                <div class="attitude-dial">
+                  <div class="horizon-ref"></div>
+                  <div id="attitude-wing" class="attitude-wing"></div>
+                </div>
+                <div id="tel-bank" class="gauge-readout">0°</div>
+              </div>
+              <div class="gauge-box">
+                <div class="gauge-label">Est. Pitch</div>
+                <div class="attitude-dial">
+                  <div class="horizon-ref"></div>
+                  <div id="attitude-pitch" class="attitude-pitch">
+                    <span class="pitch-nose">▸</span>
+                  </div>
+                </div>
+                <div id="tel-pitch" class="gauge-readout">0°</div>
+              </div>
+            </div>
+
+            <div class="tel-grid">
+              <div class="tel-card"><span>Ground Speed</span><b id="tel-speed" class="tel-val">--</b></div>
+              <div class="tel-card"><span>Vario (Climb)</span><b id="tel-vario" class="tel-val">--</b></div>
+              <div class="tel-card">
+                <span>Heading</span>
+                <b class="tel-val heading-val"><span id="compass-arrow" class="mini-compass">▲</span><span id="tel-heading">0°</span></b>
+              </div>
+              <div class="tel-card"><span>Turn Rate</span><b id="tel-turn" class="tel-val">--</b></div>
+              <div class="tel-card"><span>Glide Ratio</span><b id="tel-glide" class="tel-val">--</b></div>
+            </div>
+          </div>
+
+          <!-- Right sub-column: Summary & Command Log -->
+          <div class="telemetry-log">
+            <div class="section-title first">Flight Summary</div>
+            <div id="summary-grid" class="summary-grid"></div>
+
+            <div class="section-title">Command / Maneuver Log</div>
+            <div class="command-controls">
+              <input id="custom-note" type="text" placeholder="Optional note (e.g. inside brake 30%)" />
+              <div class="tag-buttons">
+                <button data-tag="L-Brake">L-Brake</button>
+                <button data-tag="R-Brake">R-Brake</button>
+                <button data-tag="WeightShift">WeightShift</button>
+                <button data-tag="Speedbar">Speedbar</button>
+                <button data-tag="Core">Thermal Core</button>
+                <button data-tag="Collapse">Collapse</button>
+                <button data-tag="Landing">Landing</button>
+              </div>
+            </div>
+            <div id="events-list" class="events-list"></div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Right Column: Large 3D Trajectory & Terrain -->
+    <section class="panel scene-panel">
+      <div class="panel-header">
+        <span>3D Trajectory & Terrain</span>
+        <div class="cam-buttons">
+          <button data-cam="orbit" class="active">Orbit</button>
+          <button data-cam="chase">Chase</button>
+          <button data-cam="top">Top</button>
+        </div>
+      </div>
+      <div id="scene3d-container" class="scene3d-container"></div>
+    </section>
+  </main>
+
+  <!-- Bottom: Interactive Altitude Profile Seekbar -->
+  <footer class="altitude-dock">
+    <div class="altitude-canvas-wrap">
+      <canvas id="altitude-canvas"></canvas>
+      <button id="btn-reset-zoom" class="reset-zoom-btn" title="Reset Graph Zoom (or Double-click)">Reset Zoom</button>
+    </div>
+    <div class="status-strip">
+      <div id="sb-alt" class="sb-cell sb-alt">---- m</div>
+      <div id="sb-agl" class="sb-cell sb-agl">--- m AGL</div>
+      <div id="sb-gnd" class="sb-cell sb-gnd">---- m GND</div>
+      <div id="sb-vario" class="sb-cell sb-vario">0.0 m/s</div>
+      <div id="sb-speed" class="sb-cell sb-speed">-- km/h</div>
+      <div id="sb-time" class="sb-cell sb-time">--:--:--</div>
+      <div class="sb-spacer"></div>
+    </div>
+  </footer>
+
+  <script type="module" src="/js/app.js"></script>
+</body>
+</html>

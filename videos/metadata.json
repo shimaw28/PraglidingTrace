@@ -1,0 +1,63 @@
+{
+  "generatedAtUtc": "2026-12-09T02:02:40.845Z",
+  "sourceDirectory": "E:\\pictures",
+  "videos": [
+    {
+      "outputFile": "VID_20261129_094132_light.mp4",
+      "outputSizeBytes": 690942504,
+      "outputSizeMB": 658.9,
+      "profile": "1280x720 25fps H.264 GOP=25 (1s keyframe, no B-frames, faststart)",
+      "creationTimeUtc": "2026-11-29T12:41:32.000000Z",
+      "startUtcMs": 1795956092000,
+      "totalDurationSec": 2129.14,
+      "sourceFiles": [
+        "VID_20261129_094132_046.mp4",
+        "VID_20261129_094132_047.mp4"
+      ],
+      "chunks": [
+        {
+          "fileName": "VID_20261129_094132_046.mp4",
+          "fullPath": "E:\\pictures\\VID_20261129_094132_046.mp4",
+          "sizeBytes": 14323975818,
+          "lastModifiedIso": "2026-11-29T13:11:36.010Z",
+          "creationTimeUtc": "2026-11-29T12:41:32.000000Z",
+          "startUtcMs": 1795956092000,
+          "durationSec": 1798,
+          "bitRate": 63732929,
+          "video": {
+            "codec": "hevc",
+            "width": 3840,
+            "height": 2160,
+            "fps": "50/1"
+          },
+          "audio": {
+            "codec": "aac",
+            "sampleRate": "48000",
+            "channels": 2
+          }
+        },
+        {
+          "fileName": "VID_20261129_094132_047.mp4",
+          "fullPath": "E:\\pictures\\VID_20261129_094132_047.mp4",
+          "sizeBytes": 2642839180,
+          "lastModifiedIso": "2026-11-29T13:17:03.010Z",
+          "creationTimeUtc": "2026-11-29T13:11:34.000000Z",
+          "startUtcMs": 1795957894000,
+          "durationSec": 331.136,
+          "bitRate": 63849033,
+          "video": {
+            "codec": "hevc",
+            "width": 3840,
+            "height": 2160,
+            "fps": "50/1"
+          },
+          "audio": {
+            "codec": "aac",
+            "sampleRate": "48000",
+            "channels": 2
+          }
+        }
+      ]
+    }
+  ]
+}
