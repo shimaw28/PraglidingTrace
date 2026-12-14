@@ -52,7 +52,11 @@ const probed = mp4s.map((name) => {
   const info = JSON.parse(raw);
   const vStream = info.streams.find((s) => s.codec_type === 'video');
   const aStream = info.streams.find((s) => s.codec_type === 'audio');
-  const creationTime = info.format?.tags?.creation_time || vStream?.tags?.creation_time || null;
+  const creationTime =
+    info.format?.tags?.['com.apple.quicktime.creationdate'] ||
+    info.format?.tags?.creation_time ||
+    vStream?.tags?.creation_time ||
+    null;
   return {
     fileName: name,
     fullPath,
@@ -101,9 +105,11 @@ const commonMetaArgs = [
   '-map', '0:v:0',
   '-map', '0:a:0?',
   '-map_metadata', '0',
+  '-map_metadata:s:v', '0:s:v',
+  '-map_metadata:s:a', '0:s:a?',
   ...(firstCreation ? ['-metadata', `creation_time=${firstCreation}`] : []),
   '-metadata', `comment=Converted for interactive paragliding scrub from ${mp4s.join(', ')}`,
-  '-movflags', '+faststart',
+  '-movflags', '+faststart+use_metadata_tags',
 ];
 
 // Try NVENC first (fast on RTX 3060), fallback to libx264

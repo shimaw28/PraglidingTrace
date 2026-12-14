@@ -191,6 +191,16 @@ def main():
     }
     json_path.write_text(json.dumps(payload, separators=(',', ':')), encoding='utf-8')
 
+    pub_imu_dir = root_dir / 'public' / 'imu'
+    pub_imu_dir.mkdir(parents=True, exist_ok=True)
+    pub_json_path = pub_imu_dir / json_path.name
+    try:
+        if pub_json_path.exists():
+            pub_json_path.unlink()
+        os.link(json_path, pub_json_path)
+    except OSError:
+        pub_json_path.write_bytes(json_path.read_bytes())
+
     print(f'Done! Total deduplicated raw samples: {total_raw_samples:,} ({payload["durationSec"]}s)')
     print(f'  100Hz Archive : {csv_gz_path} ({csv_gz_path.stat().st_size / 1024 / 1024:.2f} MB)')
     print(f'  10Hz Web JSON : {json_path} ({json_path.stat().st_size / 1024 / 1024:.2f} MB)')
